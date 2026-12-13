@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binärzahlen</title>
+  <!-- html2canvas für den 1-Klick-Screenshot direkt in die Zwischenablage -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --error: #dc2626;
+      --error-light: #fee2e2;
+      --warning: #d97706;
+      --warning-light: #fef3c7;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: white;
+      padding: 32px 28px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .header-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(4px);
+      padding: 4px 14px;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      opacity: 0.92;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Legende (Zweigeteilt) */
+    .legend-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .legend-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-container {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .legend-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .legend-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-box-header {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .legend-box-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: #334155;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-pflicht {
+      background-color: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-zusatz {
+      background-color: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fed7aa;
+    }
+
+    .badge-star-1 {
+      background-color: #dcfce7;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .badge-star-2 {
+      background-color: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .badge-star-3 {
+      background-color: #f5f3ff;
+      color: #6d28d9;
+      border: 1px solid #ddd6fe;
+    }
+
+    /* Save Notice (Einmaliger Hinweis vor Aufgabe 1) */
+    .save-notice {
+      background-color: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .save-notice-icon, .tips-notice-icon {
+      font-size: 1.6rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .save-notice-text {
+      font-size: 0.94rem;
+      color: #166534;
+      line-height: 1.6;
+    }
+
+    .notice-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #14532d;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .save-notice kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      font-family: inherit;
+      font-size: 0.88em;
+      font-weight: 700;
+      color: #14532d;
+      background-color: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 5px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
+      vertical-align: baseline;
+      white-space: nowrap;
+    }
+
+    /* Tips Notice */
+    .tips-notice {
+      background-color: #f0f9ff;
+      border: 1.5px solid #7dd3fc;
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .tips-notice-text {
+      font-size: 0.94rem;
+      color: #0369a1;
+      line-height: 1.6;
+    }
+
+    .tips-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #075985;
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+
+    .tips-notice a {
+      color: #0284c7;
+      font-weight: 700;
+      text-decoration: underline;
+      transition: color 0.15s ease;
+    }
+
+    .tips-notice a:hover {
+      color: #0369a1;
+    }
+
+    /* Block & Card */
+    .block {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .block-header {
+      margin-bottom: 18px;
+    }
+
+    .block-meta {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .block-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    /* Infotext */
+    .infotext-box {
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 18px 20px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 24px;
+    }
+
+    .infotext-box p {
+      font-size: 0.975rem;
+      color: #334155;
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+
+    .infotext-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Illustration Container */
+    .illu {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 0;
+      margin: 12px 0 28px 0;
+    }
+
+    .illu svg {
+      max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.06));
+    }
+
+    /* Task Area */
+    .task-area {
+      background-color: #ffffff;
+      border-top: 2px dashed #e2e8f0;
+      padding-top: 22px;
+      margin-top: 10px;
+    }
+
+    .task-prompt {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 18px;
+    }
+
+    /* Lückentext Styles */
+    .cloze-text {
+      font-size: 1.02rem;
+      line-height: 2.2;
+      color: #334155;
+    }
+
+    .cloze-select {
+      display: inline-block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      margin: 0 4px;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+      vertical-align: middle;
+    }
+
+    .cloze-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .cloze-select.is-correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-light) !important;
+      color: #14532d !important;
+    }
+
+    .cloze-select.is-wrong {
+      border-color: var(--error) !important;
+      background-color: var(--error-light) !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Decodier-Karten (Block 2) */
+    .decode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 520px) {
+      .decode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .decode-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .decode-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .binary-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 3px 10px;
+      border-radius: 6px;
+      border: 1px solid #bfdbfe;
+      letter-spacing: 1px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    .stellenwert-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.9rem;
+      margin: 4px 0;
+    }
+
+    .stellenwert-table th {
+      background-color: #e2e8f0;
+      color: #334155;
+      padding: 6px 8px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+    }
+
+    .stellenwert-table td {
+      background-color: #ffffff;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .decode-calc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.95rem;
+      color: #334155;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .calc-input {
+      width: 80px;
+      padding: 6px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .calc-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .calc-input.is-correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-light) !important;
+      color: #14532d !important;
+    }
+
+    .calc-input.is-wrong {
+      border-color: var(--error) !important;
+      background-color: var(--error-light) !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Offene Aufgaben (Block 3 & 6) */
+    .creative-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .creative-questions {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .creative-questions li {
+      font-size: 0.95rem;
+      color: #334155;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .creative-questions li::before {
+      content: "👉";
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .creative-textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #0f172a;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      line-height: 1.6;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+
+    .creative-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .creative-info-tag {
+      font-size: 0.85rem;
+      color: #64748b;
+      font-style: italic;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Kreuzworträtsel (Block 4) */
+    .crossword-container {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 780px) {
+      .crossword-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cw-grid-wrapper {
+      overflow-x: auto;
+      padding: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .cw-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 36px);
+      grid-template-rows: repeat(8, 36px);
+      gap: 2px;
+    }
+
+    .cw-cell {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .cw-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cw-num {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #475569;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .cw-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+      outline: none;
+      padding-top: 6px;
+      box-sizing: border-box;
+    }
+
+    .cw-cell input:focus {
+      background: #e0f2fe;
+      border-radius: 3px;
+    }
+
+    .cw-cell.is-correct {
+      background-color: var(--success-light) !important;
+      border-color: var(--success) !important;
+    }
+
+    .cw-cell.is-correct input {
+      color: #14532d !important;
+    }
+
+    .cw-cell.is-wrong {
+      background-color: var(--error-light) !important;
+      border-color: var(--error) !important;
+    }
+
+    .cw-cell.is-wrong input {
+      color: #7f1d1d !important;
+    }
+
+    .cw-clues {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cw-clues-section h4 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+
+    .cw-clues-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cw-clue-item {
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.45;
+      padding: 4px 6px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+    }
+
+    .cw-clue-item.is-correct {
+      background-color: #dcfce7;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .cw-clue-item.is-wrong {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .cw-clue-num {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    /* Bit-Codierungs-Tabelle (Block 5) */
+    .encode-table-container {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    .encode-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.92rem;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .encode-table th {
+      background: #1e40af;
+      color: #ffffff;
+      padding: 10px 8px;
+      font-weight: 700;
+      border: 1px solid #3b82f6;
+    }
+
+    .encode-table th.th-sub {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.82rem;
+      border-color: #cbd5e1;
+    }
+
+    .encode-table td {
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    .encode-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .target-val {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
+
+    .bit-select {
+      width: 44px;
+      padding: 5px 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: #ffffff;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .bit-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .bit-select.is-correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-light) !important;
+      color: #14532d !important;
+    }
+
+    .bit-select.is-wrong {
+      border-color: var(--error) !important;
+      background-color: var(--error-light) !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Stellenanzahl-Tabelle (Block 6) */
+    .length-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      margin: 12px 0 18px 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .length-table th {
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 10px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .length-table td {
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .length-input {
+      width: 65px;
+      padding: 6px;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .length-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .length-input.is-correct {
+      border-color: var(--success) !important;
+      background-color: var(--success-light) !important;
+      color: #14532d !important;
+    }
+
+    .length-input.is-wrong {
+      border-color: var(--error) !important;
+      background-color: var(--error-light) !important;
+      color: #7f1d1d !important;
+    }
+
+    /* Mindmap Block (Block 7) */
+    .whiteboard-box {
+      background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      border: 1.5px solid #c4b5fd;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      color: #4c1d95;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .whiteboard-box-icon {
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .mindmap-tips-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #6366f1;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .mindmap-tips-card h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #312e81;
+      margin-bottom: 10px;
+    }
+
+    .mindmap-tips-card ul {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mindmap-tips-card li {
+      font-size: 0.92rem;
+      color: #334155;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    .mindmap-tips-card li::before {
+      content: "🔹";
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Buttons */
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-check {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-check:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-copy:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    .btn-copy.copying {
+      background-color: #f1f5f9;
+      border-color: #94a3b8;
+      cursor: wait;
+    }
+
+    .btn-copy.copied {
+      background-color: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    /* Feedback Box */
+    .feedback-message {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback-message.show {
+      display: block;
+    }
+
+    .feedback-message.all-correct {
+      background-color: var(--success-light);
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+
+    .feedback-message.partial {
+      background-color: var(--error-light);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .feedback-message.incomplete {
+      background-color: var(--warning-light);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Lehrkräfte-Bereich */
+    .teacher-details {
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-top: 40px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .teacher-summary {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+      outline: none;
+    }
+
+    .teacher-summary:hover {
+      color: var(--primary);
+    }
+
+    .teacher-content {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 18px;
+    }
+
+    .teacher-section h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .teacher-section p, .teacher-section ul {
+      font-size: 0.93rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .teacher-section ul {
+      padding-left: 20px;
+      margin-top: 6px;
+    }
+
+    .teacher-section li {
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 20px 0 10px 0;
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header Banner -->
+  <header class="header">
+    <div class="header-tag">Informatik • Jahrgangsstufe 6</div>
+    <h1>Binärzahlen</h1>
+    <p>Wie Computer mit nur zwei Ziffern rechnen – das Binärsystem verstehen, codieren und decodieren.</p>
+  </header>
+
+  <!-- Zweigeteilte Legende -->
+  <section class="legend-card" aria-label="Legende zur Orientierung">
+    <div class="legend-title">ℹ️ Legende zur Orientierung</div>
+    <div class="legend-container">
+      <div class="legend-box">
+        <div class="legend-box-header">Aufgabentyp</div>
+        <div class="legend-box-content">
+          <div class="legend-item">
+            <span class="badge badge-pflicht">Pflichtaufgabe</span>
+            <span>Aufgaben für ALLE</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge badge-zusatz">Zusatzaufgabe</span>
+            <span>Aufgaben für SCHNELLE</span>
+          </div>
+        </div>
+      </div>
+      <div class="legend-box">
+        <div class="legend-box-header">Schwierigkeitsstufe</div>
+        <div class="legend-box-content">
+          <div class="legend-item">
+            <span class="badge badge-star-1">★</span>
+            <span>Wissen / Reproduktion</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge badge-star-2">★★</span>
+            <span>Anwendung / Transfer</span>
+          </div>
+          <div class="legend-item">
+            <span class="badge badge-star-3">★★★</span>
+            <span>Beurteilung / Reflexion</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grüner Hinweiskasten "Ergebnisse sichern" -->
+  <aside class="save-notice">
+    <div class="save-notice-icon">💡</div>
+    <div class="save-notice-text">
+      <strong class="notice-title">Ergebnisse sichern</strong><br>
+      Dieses interaktive Arbeitsblatt speichert deine Eingaben nicht automatisch im Browser. Löse und überprüfe jede Aufgabe direkt hier. Klicke anschließend auf „📸 <strong>Ergebnis als Bild kopieren</strong>“ und füge das fertige Bild mit <kbd>Strg</kbd> + <kbd>V</kbd> in dein Word-Dokument in Microsoft Teams ein!
+    </div>
+  </aside>
+
+  <!-- Blauer Hinweiskasten "Tipps und Tricks" -->
+  <aside class="tips-notice">
+    <div class="tips-notice-icon">💡</div>
+    <div class="tips-notice-text">
+      <strong class="tips-title">Tipps und Tricks</strong><br>
+      Unter der Webadresse <a href="https://tippsundtricks.netlify.app" target="_blank" rel="noopener noreferrer">tippsundtricks.netlify.app</a> findest du Hilfestellungen rund um Word, Teams und den Computer – kurz erklärt und mit Bildern gezeigt.
+    </div>
+  </aside>
+
+  <!-- ========================================== -->
+  <!-- BLOCK 1: Pflichtaufgabe ★ (Lückentext) -->
+  <!-- ========================================== -->
+  <article class="block" id="block-1">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-pflicht">Pflichtaufgabe</span>
+        <span class="badge badge-star-1">★</span>
+      </div>
+      <h2 class="block-title">1. Dezimalsystem und Binärsystem im Vergleich</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Wir Menschen nutzen im Alltag ganz selbstverständlich das Dezimalsystem, das auch als Zehnersystem bezeichnet wird. Der Grund dafür ist naheliegend: Schon in der Grundschule lernen Kinder das Zählen mit den zehn Fingern ihrer beiden Hände. Im Zehnersystem stehen genau zehn verschiedene Ziffern von 0 bis 9 zur Verfügung. Sobald eine Zahl größer als 9 wird, rücken wir eine Stelle nach links weiter. Aus einzelnen Einern werden Zehner, dann Hunderter, Tausender und Zehntausender.</p>
+      <p>Computer und andere elektronische Geräte besitzen jedoch keine zehn Finger. Sie bestehen im Inneren aus Milliarden mikroskopisch kleiner Schalter und elektronischer Bauteile. Ein solcher Schalter kennt nur zwei eindeutige Zustände: Entweder fließt Strom oder es fließt kein Strom, der Schalter ist geschlossen oder geöffnet. Deshalb arbeiten alle digitalen Systeme mit dem Binärsystem, das man auch Zweiersystem nennt. Es kommt mit lediglich zwei Ziffern aus, nämlich der 0 und der 1. Eine einzelne Ziffer in diesem System bezeichnet man in der Informatik als Bit.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Setze die passenden Fachbegriffe in die Lücken des Textes ein.</div>
+
+      <div class="cloze-text">
+        Im Alltag zählen wir Menschen im
+        <select class="cloze-select" id="c1_1" data-ans="Dezimalsystem">
+          <option value="">-- bitte wählen --</option>
+          <option value="Binärsystem">Binärsystem</option>
+          <option value="Dezimalsystem">Dezimalsystem</option>
+          <option value="Alphabet">Alphabet</option>
+        </select>
+        mit insgesamt zehn Ziffern von 0 bis 9. Die Stellenwerte verzehnfachen sich an jeder Stelle nach links von Einern zu
+        <select class="cloze-select" id="c1_2" data-ans="Zehnern">
+          <option value="">-- bitte wählen --</option>
+          <option value="Zehnern">Zehnern</option>
+          <option value="Zweiern">Zweiern</option>
+          <option value="Fünfern">Fünfern</option>
+        </select>,
+        Hundertern und Tausendern. Ein Computer arbeitet dagegen im
+        <select class="cloze-select" id="c1_3" data-ans="Binärsystem">
+          <option value="">-- bitte wählen --</option>
+          <option value="Dezimalsystem">Dezimalsystem</option>
+          <option value="Binärsystem">Binärsystem</option>
+          <option value="Morsecode">Morsecode</option>
+        </select>,
+        das man auch als Zweiersystem bezeichnet. In diesem Zahlensystem gibt es nur genau
+        <select class="cloze-select" id="c1_4" data-ans="zwei">
+          <option value="">-- bitte wählen --</option>
+          <option value="zwei">zwei</option>
+          <option value="zehn">zehn</option>
+          <option value="acht">acht</option>
+        </select>
+        verschiedene Ziffern: 0 und 1. Eine einzelne Binärziffer bezeichnet man in der Fachsprache als
+        <select class="cloze-select" id="c1_5" data-ans="Bit">
+          <option value="">-- bitte wählen --</option>
+          <option value="Pixel">Pixel</option>
+          <option value="Bit">Bit</option>
+          <option value="Byte">Byte</option>
+        </select>.
+        Die Ziffer 1 bedeutet in einem Schaltkreis meistens, dass
+        <select class="cloze-select" id="c1_6" data-ans="Strom">
+          <option value="">-- bitte wählen --</option>
+          <option value="Strom">Strom</option>
+          <option value="Hitze">Hitze</option>
+          <option value="Schall">Schall</option>
+        </select>
+        fließt, während die 0 für den ausgeschalteten Zustand steht.
+      </div>
+
+      <div class="button-group">
+        <button class="btn-check" onclick="checkTask1()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Aufgabe überprüfen
+        </button>
+        <button class="btn-copy" onclick="copyBlockAsImage('block-1', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+      <div class="feedback-message" id="fb1"></div>
+    </div>
+  </article>
+
+  <!-- Illustration 1: Schalter und Bits -->
+  <div class="illu" aria-hidden="true">
+    <svg width="360" height="90" viewBox="0 0 360 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="15" width="140" height="60" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="2"/>
+      <circle cx="50" cy="45" r="14" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+      <text x="50" y="50" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b91c1c" text-anchor="middle">0</text>
+      <text x="75" y="42" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e293b">AUS</text>
+      <text x="75" y="56" font-family="sans-serif" font-size="10" fill="#64748b">kein Strom</text>
+      <path d="M180 45 L 200 45" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 4"/>
+      <rect x="220" y="15" width="140" height="60" rx="8" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>
+      <circle cx="250" cy="45" r="14" fill="#dcfce7" stroke="#22c55e" stroke-width="2"/>
+      <text x="250" y="50" font-family="sans-serif" font-size="14" font-weight="bold" fill="#15803d" text-anchor="middle">1</text>
+      <text x="275" y="42" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e293b">AN</text>
+      <text x="275" y="56" font-family="sans-serif" font-size="10" fill="#64748b">Strom fließt</text>
+    </svg>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- BLOCK 2: Pflichtaufgabe ★★ (Decodieren) -->
+  <!-- ========================================== -->
+  <article class="block" id="block-2">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-pflicht">Pflichtaufgabe</span>
+        <span class="badge badge-star-2">★★</span>
+      </div>
+      <h2 class="block-title">2. Binärzahlen in Dezimalzahlen umwandeln (Decodieren)</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Jede Binärzahl, die ein Rechner speichert oder verarbeitet, lässt sich in eine uns vertraute Dezimalzahl umrechnen. Diesen Schritt nennt man in der Fachsprache Decodieren. Genau wie im gewohnten Zehnersystem besitzt jede Stelle einer Binärzahl einen festen Stellenwert. Während sich die Werte im Zehnersystem von rechts nach links immer verzehnfachen, verdoppeln sie sich im Binärsystem mit jedem Schritt nach links.</p>
+      <p>Die Stellenwerte lauten von rechts nach links: 1, 2, 4, 8, 16, 32 und so weiter. Um den Dezimalwert einer Binärzahl zu ermitteln, multipliziert man jede Ziffer mit dem Wert ihrer Stelle und addiert alle Teilwerte zusammen. Steht an einer Stelle eine 0, steuert sie den Wert null bei. Steht dort eine 1, zählt der volle Stellenwert mit.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Wandle die vier vorgegebenen Binärzahlen in Dezimalzahlen um. Nutze die Stellenwerttafeln zur Orientierung und trage die passende Dezimalzahl in das Ergebnisfeld ein.</div>
+
+      <div class="decode-grid">
+        <!-- Aufgabe a) 101_2 -->
+        <div class="decode-card">
+          <div class="decode-card-header">
+            <strong>a) Binärzahl:</strong>
+            <span class="binary-badge">101₂</span>
+          </div>
+          <div class="table-container">
+            <table class="stellenwert-table">
+              <tr><th>4</th><th>2</th><th>1</th></tr>
+              <tr><td>1</td><td>0</td><td>1</td></tr>
+            </table>
+          </div>
+          <div class="decode-calc-row">
+            <span>Rechnung: 4 + 0 + 1 =</span>
+            <input type="text" class="calc-input" id="dec_a" data-ans="5" placeholder="?">
+            <span>(Dezimalwert)</span>
+          </div>
+        </div>
+
+        <!-- Aufgabe b) 1110_2 -->
+        <div class="decode-card">
+          <div class="decode-card-header">
+            <strong>b) Binärzahl:</strong>
+            <span class="binary-badge">1110₂</span>
+          </div>
+          <div class="table-container">
+            <table class="stellenwert-table">
+              <tr><th>8</th><th>4</th><th>2</th><th>1</th></tr>
+              <tr><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+            </table>
+          </div>
+          <div class="decode-calc-row">
+            <span>Rechnung: 8 + 4 + 2 + 0 =</span>
+            <input type="text" class="calc-input" id="dec_b" data-ans="14" placeholder="?">
+            <span>(Dezimalwert)</span>
+          </div>
+        </div>
+
+        <!-- Aufgabe c) 10011_2 -->
+        <div class="decode-card">
+          <div class="decode-card-header">
+            <strong>c) Binärzahl:</strong>
+            <span class="binary-badge">10011₂</span>
+          </div>
+          <div class="table-container">
+            <table class="stellenwert-table">
+              <tr><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>
+              <tr><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+            </table>
+          </div>
+          <div class="decode-calc-row">
+            <span>Rechnung: 16 + 2 + 1 =</span>
+            <input type="text" class="calc-input" id="dec_c" data-ans="19" placeholder="?">
+            <span>(Dezimalwert)</span>
+          </div>
+        </div>
+
+        <!-- Aufgabe d) 101101_2 -->
+        <div class="decode-card">
+          <div class="decode-card-header">
+            <strong>d) Binärzahl:</strong>
+            <span class="binary-badge">101101₂</span>
+          </div>
+          <div class="table-container">
+            <table class="stellenwert-table">
+              <tr><th>32</th><th>16</th><th>8</th><th>4</th><th>2</th><th>1</th></tr>
+              <tr><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+            </table>
+          </div>
+          <div class="decode-calc-row">
+            <span>Rechnung: 32 + 8 + 4 + 1 =</span>
+            <input type="text" class="calc-input" id="dec_d" data-ans="45" placeholder="?">
+            <span>(Dezimalwert)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-check" onclick="checkTask2()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Aufgabe überprüfen
+        </button>
+        <button class="btn-copy" onclick="copyBlockAsImage('block-2', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+      <div class="feedback-message" id="fb2"></div>
+    </div>
+  </article>
+
+  <!-- Illustration 2: Verdopplungsreihe -->
+  <div class="illu" aria-hidden="true">
+    <svg width="360" height="85" viewBox="0 0 360 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="25" width="45" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="32" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">32</text>
+      <text x="64" y="47" font-family="sans-serif" font-size="12" fill="#94a3b8">←</text>
+      <rect x="75" y="25" width="45" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="97" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">16</text>
+      <text x="129" y="47" font-family="sans-serif" font-size="12" fill="#94a3b8">←</text>
+      <rect x="140" y="25" width="40" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="160" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">8</text>
+      <text x="190" y="47" font-family="sans-serif" font-size="12" fill="#94a3b8">←</text>
+      <rect x="200" y="25" width="40" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="220" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">4</text>
+      <text x="250" y="47" font-family="sans-serif" font-size="12" fill="#94a3b8">←</text>
+      <rect x="260" y="25" width="40" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="280" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">2</text>
+      <text x="310" y="47" font-family="sans-serif" font-size="12" fill="#94a3b8">←</text>
+      <rect x="320" y="25" width="35" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="337" y="48" font-family="monospace" font-size="14" font-weight="bold" fill="#1d4ed8" text-anchor="middle">1</text>
+      <text x="180" y="14" font-family="sans-serif" font-size="10" font-weight="bold" fill="#64748b" text-anchor="middle">STELLENWERTE VERDOPPELN SICH NACH LINKS (· 2)</text>
+    </svg>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BLOCK 3: Pflichtaufgabe ★★ (Offene Aufgabe: Handzählung) -->
+  <!-- ======================================================== -->
+  <article class="block" id="block-3">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-pflicht">Pflichtaufgabe</span>
+        <span class="badge badge-star-2">★★</span>
+      </div>
+      <h2 class="block-title">3. Mit einer Hand bis 31 zählen – Das Hand-Experiment erklären</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Normalerweise können wir mit den fünf Fingern einer einzigen Hand nur die Zahlen von null bis fünf abzählen, indem wir einfach Finger für Finger nacheinander ausstrecken. Wer jedoch das Prinzip der Binärzahlen verstanden hat, kann mit denselben fünf Fingern auf einmal bis zur Zahl 31 zählen. Dabei wird jeder Finger als ein einzelnes Bit betrachtet: Ein ausgestreckter Finger steht für eine 1, ein eingeklappter Finger steht für eine 0.</p>
+      <p>Der Trick dabei ist, dass nicht mehr alle Finger gleich viel wert sind, sondern jeder Finger einen eigenen Stellenwert aus der Verdopplungsreihe erhält. Beginnt man am Daumen mit dem Wert 1, so erhält der Zeigefinger die 2, der Mittelfinger die 4, der Ringfinger die 8 und der kleine Finger die 16. Durch das geschickte Ausstrecken einzelner Finger lassen sich alle Zwischenwerte von 0 bis 31 lückenlos und eindeutig darstellen.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Erkläre das binäre Zählen mit der Hand mit deinen eigenen Worten in ganzen Sätzen. Gehe dabei auf die folgenden Leitfragen ein:</div>
+
+      <div class="creative-card">
+        <ul class="creative-questions">
+          <li><strong>Finger als Bits:</strong> Welcher Finger steht für welchen Stellenwert, wenn du am Daumen mit der 1 beginnst?</li>
+          <li><strong>Konkrete Zahlen darstellen:</strong> Welche Finger musst du genau ausstrecken, um dein eigenes Alter (z. B. 11 oder 12 Jahre) oder die Zahl 13 darzustellen?</li>
+          <li><strong>Höchstgrenze mit 5 Fingern:</strong> Erkläre rechnerisch, warum mit fünf Fingern bei der Zahl 31 Schluss ist.</li>
+          <li><strong>Weiterdenken (beide Hände):</strong> Bis zu welcher Zahl könnte man theoretisch zählen, wenn man beide Hände (10 Finger = 10 Bits) binär einsetzt?</li>
+        </ul>
+
+        <textarea class="creative-textarea" id="text_hand" placeholder="Schreibe deine Erklärung hier auf... Beispiel: Am Daumen beginne ich mit dem Wert 1. Der Zeigefinger hat den Wert 2... Um die Zahl 13 darzustellen, strecke ich folgende Finger aus..."></textarea>
+        <span class="creative-info-tag">💬 Hinweis: Bei dieser offenen Aufgabe gibt es keine automatische Überprüfung. Formuliere deine Überlegungen in ganzen Sätzen. Nach dem Kopieren des Bildes kann deine Lehrkraft deine Gedanken in Teams lesen.</span>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-copy" onclick="copyBlockAsImage('block-3', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- Illustration 3: Hand mit Bit-Werten -->
+  <div class="illu" aria-hidden="true">
+    <svg width="420" height="185" viewBox="0 0 420 185" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g transform="translate(75 42)">
+        <path d="M120 85 C120 70 115 50 115 35 C115 28 125 28 125 35 L125 60 C125 45 130 20 135 15 C140 10 148 12 148 20 L148 58 C148 40 155 18 162 18 C168 18 174 25 174 38 L174 60 C174 45 180 28 188 28 C194 28 198 35 198 48 L198 70 C208 72 220 65 228 55 C234 48 240 55 235 65 C225 80 205 90 180 90 Z" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+      </g>
+      <g fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5">
+        <circle cx="195" cy="49" r="13"/>
+        <circle cx="217" cy="36" r="13"/>
+        <circle cx="243" cy="39" r="13"/>
+        <circle cx="268" cy="49" r="13"/>
+        <circle cx="316" cy="80" r="13"/>
+      </g>
+      <g font-family="monospace" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">
+        <text x="195" y="53">16</text>
+        <text x="217" y="40">8</text>
+        <text x="243" y="43">4</text>
+        <text x="268" y="53">2</text>
+        <text x="316" y="84">1</text>
+      </g>
+      <text x="210" y="153" font-family="sans-serif" font-size="11" font-weight="bold" fill="#475569" text-anchor="middle">Daumen: 1 · Zeigefinger: 2 · Mittelfinger: 4</text>
+      <text x="210" y="171" font-family="sans-serif" font-size="11" fill="#64748b" text-anchor="middle">Ringfinger: 8 · kleiner Finger: 16 · Wertebereich: 0–31</text>
+    </svg>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BLOCK 4: Pflichtaufgabe ★★ (Kreuzworträtsel) -->
+  <!-- ======================================================== -->
+  <article class="block" id="block-4">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-pflicht">Pflichtaufgabe</span>
+        <span class="badge badge-star-2">★★</span>
+      </div>
+      <h2 class="block-title">4. Fachbegriffe rund um Binärzahlen festigen</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Die Arbeit mit Zahlensystemen bringt viele neue Fachwörter mit sich, die in der Informatik und Mathematik eine feste Bedeutung besitzen. Ob es um die kleinste Informationseinheit geht, um das Zahlensystem der Computer oder um die Methode, mit der Zahlen codiert und decodiert werden – eine präzise Sprache hilft dabei, technische Abläufe sauber und verständlich zu beschreiben.</p>
+      <p>Um dein Wissen über die wichtigsten Grundbegriffe zu sichern, wartet nun ein Kreuzworträtsel auf dich. Lies dir die Hinweise für waagerecht und senkrecht aufmerksam durch und trage die gesuchten Begriffe Buchstabe für Buchstabe in das Rätselgitter ein. Die gemeinsamen Kreuzungspunkte der Wörter liefern dir dabei hilfreiche Tipps für benachbarte Begriffe.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Löse das Kreuzworträtsel, indem du die passenden Fachbegriffe in Großbuchstaben in das Gitter eintippst. Klicke ein Feld an und schreibe los – der Cursor springt automatisch weiter.</div>
+
+      <div class="crossword-container">
+        <!-- Rätselgitter -->
+        <div class="cw-grid-wrapper">
+          <div class="cw-grid" id="cwGrid"></div>
+        </div>
+
+        <!-- Hinweise -->
+        <div class="cw-clues">
+          <div class="cw-clues-section">
+            <h4>Waagerecht</h4>
+            <ul class="cw-clues-list">
+              <li class="cw-clue-item" id="clue_w1">
+                <span class="cw-clue-num">1.</span> Zahlensystem mit den Ziffern 0 und 1, das Rechner nutzen (6 Buchstaben)
+              </li>
+              <li class="cw-clue-item" id="clue_w3">
+                <span class="cw-clue-num">3.</span> Basis des Binärsystems und Anzahl der Zustände pro Bit (4 Buchstaben)
+              </li>
+              <li class="cw-clue-item" id="clue_w5">
+                <span class="cw-clue-num">5.</span> Binärziffer, die für keinen Strom oder Aus steht (4 Buchstaben)
+              </li>
+            </ul>
+          </div>
+          <div class="cw-clues-section">
+            <h4>Senkrecht</h4>
+            <ul class="cw-clues-list">
+              <li class="cw-clue-item" id="clue_s1">
+                <span class="cw-clue-num">1.</span> Kleinste Informationseinheit im Computer (Wert 0 oder 1) (3 Buchstaben)
+              </li>
+              <li class="cw-clue-item" id="clue_s2">
+                <span class="cw-clue-num">2.</span> Unser alltägliches Zahlensystem mit den Ziffern 0 bis 9 (7 Buchstaben)
+              </li>
+              <li class="cw-clue-item" id="clue_s4">
+                <span class="cw-clue-num">4.</span> Binärziffer, die für Strom an oder Schalter zu steht (4 Buchstaben)
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-check" onclick="checkTask4()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Aufgabe überprüfen
+        </button>
+        <button class="btn-copy" onclick="copyBlockAsImage('block-4', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+      <div class="feedback-message" id="fb4"></div>
+    </div>
+  </article>
+
+  <!-- Illustration 4: Rätsel- und Bit-Symbolik -->
+  <div class="illu" aria-hidden="true">
+    <svg width="340" height="80" viewBox="0 0 340 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="70" y="15" width="200" height="50" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+      <rect x="85" y="25" width="30" height="30" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="100" y="46" font-family="monospace" font-size="14" font-weight="bold" fill="#1e40af" text-anchor="middle">B</text>
+      <rect x="120" y="25" width="30" height="30" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="135" y="46" font-family="monospace" font-size="14" font-weight="bold" fill="#1e40af" text-anchor="middle">I</text>
+      <rect x="155" y="25" width="30" height="30" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="170" y="46" font-family="monospace" font-size="14" font-weight="bold" fill="#1e40af" text-anchor="middle">T</text>
+      <rect x="190" y="25" width="30" height="30" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+      <text x="205" y="46" font-family="monospace" font-size="14" font-weight="bold" fill="#3b82f6" text-anchor="middle">S</text>
+      <rect x="225" y="25" width="30" height="30" rx="4" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="240" y="46" font-family="monospace" font-size="14" font-weight="bold" fill="#15803d" text-anchor="middle">✓</text>
+    </svg>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BLOCK 5: Zusatzaufgabe ★★ (Dezimal zu Binär zerlegen) -->
+  <!-- ======================================================== -->
+  <article class="block" id="block-5">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-zusatz">Zusatzaufgabe</span>
+        <span class="badge badge-star-2">★★</span>
+      </div>
+      <h2 class="block-title">5. Dezimalzahlen binär codieren – Der Zerlege-Algorithmus</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Wenn wir am Computer eine Zahl eingeben, muss das System diese Zahl in eine Folge aus Nullen und Einsen übersetzen. Diesen Vorgang nennt man binär codieren. Damit das zuverlässig und ohne Fehler gelingt, nutzt man einen mathematischen Zerlege-Algorithmus: Man teilt die Dezimalzahl schrittweise in passende Stellenwerte der Zweierreihe auf.</p>
+      <p>Man beginnt beim größten Stellenwert, der kleiner oder gleich der gesuchten Zahl ist, und setzt an dieser Stelle eine 1. Danach zieht man diesen Wert von der Zahl ab. Mit dem verbleibenden Rest prüft man den nächsten kleineren Stellenwert. Passt der Stellenwert in den Rest hinein, setzt man eine 1 und zieht ab. Ist der Stellenwert jedoch zu groß für den Rest, setzt man an dieser Stelle eine 0 und prüft die nächste Stelle, bis der Rest schließlich null ist.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Codiere die fünf vorgegebenen Dezimalzahlen als 6-stellige Binärzahlen. Wähle für jeden Stellenwert (32, 16, 8, 4, 2, 1) die passende Ziffer 0 oder 1 aus.</div>
+
+      <div class="encode-table-container">
+        <table class="encode-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Dezimalzahl</th>
+              <th colspan="6">Stellenwerte im Binärsystem</th>
+            </tr>
+            <tr>
+              <th class="th-sub">32</th>
+              <th class="th-sub">16</th>
+              <th class="th-sub">8</th>
+              <th class="th-sub">4</th>
+              <th class="th-sub">2</th>
+              <th class="th-sub">1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 6_10 = 000110 -->
+            <tr>
+              <td class="target-val">6₁₀</td>
+              <td><select class="bit-select" id="b5_1_32" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_1_16" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_1_8" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_1_4" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_1_2" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_1_1" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+            </tr>
+            <!-- 13_10 = 001101 -->
+            <tr>
+              <td class="target-val">13₁₀</td>
+              <td><select class="bit-select" id="b5_2_32" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_2_16" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_2_8" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_2_4" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_2_2" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_2_1" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+            </tr>
+            <!-- 17_10 = 010001 -->
+            <tr>
+              <td class="target-val">17₁₀</td>
+              <td><select class="bit-select" id="b5_3_32" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_3_16" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_3_8" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_3_4" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_3_2" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_3_1" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+            </tr>
+            <!-- 25_10 = 011001 -->
+            <tr>
+              <td class="target-val">25₁₀</td>
+              <td><select class="bit-select" id="b5_4_32" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_4_16" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_4_8" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_4_4" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_4_2" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_4_1" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+            </tr>
+            <!-- 42_10 = 101010 -->
+            <tr>
+              <td class="target-val">42₁₀</td>
+              <td><select class="bit-select" id="b5_5_32" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_5_16" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_5_8" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_5_4" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_5_2" data-ans="1"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+              <td><select class="bit-select" id="b5_5_1" data-ans="0"><option value="">-</option><option value="0">0</option><option value="1">1</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-check" onclick="checkTask5()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Aufgabe überprüfen
+        </button>
+        <button class="btn-copy" onclick="copyBlockAsImage('block-5', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+      <div class="feedback-message" id="fb5"></div>
+    </div>
+  </article>
+
+  <!-- Illustration 5: Algorithmus / Pfeile -->
+  <div class="illu" aria-hidden="true">
+    <svg width="340" height="75" viewBox="0 0 340 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="20" width="80" height="35" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="60" y="42" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e40af" text-anchor="middle">Dezimalzahl</text>
+      <path d="M105 38 L140 38" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="145" y="15" width="85" height="45" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+      <text x="187" y="34" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">Größten Wert</text>
+      <text x="187" y="48" font-family="sans-serif" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">abziehen (1)</text>
+      <path d="M235 38 L270 38" stroke="#3b82f6" stroke-width="2"/>
+      <rect x="275" y="20" width="55" height="35" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+      <text x="302" y="42" font-family="monospace" font-size="12" font-weight="bold" fill="#15803d" text-anchor="middle">Bits</text>
+    </svg>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BLOCK 6: Zusatzaufgabe ★★★ (Stellenanzahl & Speicher) -->
+  <!-- ======================================================== -->
+  <article class="block" id="block-6">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-zusatz">Zusatzaufgabe</span>
+        <span class="badge badge-star-3">★★★</span>
+      </div>
+      <h2 class="block-title">6. Stellenanzahl in beiden Zahlensystemen vergleichen</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>Auf den ersten Blick wirkt das Binärsystem für uns Menschen etwas unhandlich, da Binärzahlen bei größeren Werten viel mehr Ziffern benötigen als die entsprechenden Zahlen im Zehnersystem. Während wir die Zahl 1000 im Dezimalsystem mit nur vier Ziffern aufschreiben, benötigt ein Computer dafür im Binärsystem bereits zehn Ziffern. Jede einzelne Stelle bedeutet im Rechner ein weiteres Bit, das auf der Festplatte oder im Arbeitsspeicher Platz belegt.</p>
+      <p>Trotzdem hat das Zweiersystem für technische Systeme einen wichtigen Vorteil: Die Hardware muss nur zwischen zwei Zuständen unterscheiden. Dadurch lassen sich Schaltungen vergleichsweise störungsrobust aufbauen. Fehler können trotzdem auftreten. In dieser Aufgabe untersuchst du, wie viele Stellen im Dezimalsystem und wie viele Stellen im Binärsystem für bestimmte Zweierpotenzen benötigt werden, und begründest den Unterschied.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Bestimme für die vorgegebenen Zahlen die Anzahl der Stellen im Dezimalsystem und im Binärsystem. Ergänze anschließend die kurze Reflexion darunter.</div>
+
+      <table class="length-table">
+        <thead>
+          <tr>
+            <th>Dezimalzahl</th>
+            <th>Binäre Darstellung</th>
+            <th>Anzahl Stellen Dezimal</th>
+            <th>Anzahl Stellen Binär</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>16₁₀</strong></td>
+            <td style="font-family: monospace;">10000₂</td>
+            <td><input type="text" class="length-input" id="len_d_16" data-ans="2" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_16" data-ans="5" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>32₁₀</strong></td>
+            <td style="font-family: monospace;">100000₂</td>
+            <td><input type="text" class="length-input" id="len_d_32" data-ans="2" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_32" data-ans="6" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>64₁₀</strong></td>
+            <td style="font-family: monospace;">1000000₂</td>
+            <td><input type="text" class="length-input" id="len_d_64" data-ans="2" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_64" data-ans="7" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>128₁₀</strong></td>
+            <td style="font-family: monospace;">10000000₂</td>
+            <td><input type="text" class="length-input" id="len_d_128" data-ans="3" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_128" data-ans="8" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>256₁₀</strong></td>
+            <td style="font-family: monospace;">100000000₂</td>
+            <td><input type="text" class="length-input" id="len_d_256" data-ans="3" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_256" data-ans="9" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>512₁₀</strong></td>
+            <td style="font-family: monospace;">1000000000₂</td>
+            <td><input type="text" class="length-input" id="len_d_512" data-ans="3" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_512" data-ans="10" placeholder="?"></td>
+          </tr>
+          <tr>
+            <td><strong>1024₁₀</strong></td>
+            <td style="font-family: monospace;">10000000000₂</td>
+            <td><input type="text" class="length-input" id="len_d_1024" data-ans="4" placeholder="?"></td>
+            <td><input type="text" class="length-input" id="len_b_1024" data-ans="11" placeholder="?"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="creative-card">
+        <label for="text_reflexion" style="font-weight: 700; color: #1e293b; display: block; margin-bottom: 8px;">
+          Reflexionsfrage: Was passiert mit der Anzahl der Binärstellen bei jeder Verdopplung? Warum bleibt die Anzahl der Dezimalstellen dabei oft gleich?
+        </label>
+        <textarea class="creative-textarea" id="text_reflexion" placeholder="Beschreibe deine Beobachtung... Bei jeder Verdopplung kommt genau... Das liegt daran, dass die Basis..."></textarea>
+        <span class="creative-info-tag">💬 Die Tabelle wird automatisch überprüft. Deine Reflexionsantwort wird nicht automatisch bewertet.</span>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-check" onclick="checkTask6()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Aufgabe überprüfen
+        </button>
+        <button class="btn-copy" onclick="copyBlockAsImage('block-6', this)">📸 Ergebnis als Bild kopieren</button>
+      </div>
+      <div class="feedback-message" id="fb6"></div>
+    </div>
+  </article>
+
+  <!-- Illustration 6: Mindmap / Wissensnetz -->
+  <div class="illu" aria-hidden="true">
+    <svg width="340" height="85" viewBox="0 0 340 85" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="170" cy="42" r="22" fill="#6366f1" stroke="#4f46e5" stroke-width="2"/>
+      <text x="170" y="46" font-family="sans-serif" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="middle">Binärzahlen</text>
+      <line x1="150" y1="35" x2="80" y2="22" stroke="#818cf8" stroke-width="2"/>
+      <rect x="35" y="10" width="70" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="70" y="26" font-family="sans-serif" font-size="9" font-weight="bold" fill="#3730a3" text-anchor="middle">Bits & Schalter</text>
+      <line x1="190" y1="35" x2="260" y2="22" stroke="#818cf8" stroke-width="2"/>
+      <rect x="235" y="10" width="70" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="270" y="26" font-family="sans-serif" font-size="9" font-weight="bold" fill="#3730a3" text-anchor="middle">Stellenwerte</text>
+      <line x1="152" y1="52" x2="85" y2="65" stroke="#818cf8" stroke-width="2"/>
+      <rect x="40" y="55" width="70" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="75" y="71" font-family="sans-serif" font-size="9" font-weight="bold" fill="#3730a3" text-anchor="middle">Decodieren</text>
+      <line x1="188" y1="52" x2="255" y2="65" stroke="#818cf8" stroke-width="2"/>
+      <rect x="230" y="55" width="75" height="24" rx="12" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.5"/>
+      <text x="267" y="71" font-family="sans-serif" font-size="9" font-weight="bold" fill="#3730a3" text-anchor="middle">Codieren</text>
+    </svg>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- BLOCK 7: Zusatzaufgabe ★★★ (Verbindliche Mindmap Teams) -->
+  <!-- ======================================================== -->
+  <article class="block" id="block-7">
+    <header class="block-header">
+      <div class="block-meta">
+        <span class="badge badge-zusatz">Zusatzaufgabe</span>
+        <span class="badge badge-star-3">★★★</span>
+      </div>
+      <h2 class="block-title">7. Meine Mindmap – Was habe ich bisher gelernt?</h2>
+    </header>
+
+    <div class="infotext-box">
+      <p>In deiner aktuellen Microsoft Teams-Aufgabe findest du ein für dich hinterlegtes Whiteboard-Dokument mit dem Namen „Meine Mindmap – Was habe ich bisher gelernt?“. Öffne dieses Whiteboard direkt in deiner Microsoft Teams-Aufgabe. Jetzt wird es Zeit, deine digitale Gedankenlandkarte mit Leben zu füllen und all das festzuhalten, was du in dieser Unterrichtseinheit über Binärzahlen, Bits und Zahlensysteme gelernt hast.</p>
+      <p>Eine Mindmap unterstützt dich dabei, die Beziehungen zwischen verschiedenen Begriffen bildhaft darzustellen und den Überblick über das Fachgebiet zu behalten. Indem du Hauptäste mit Unterpunkten verknüpfst, passende Symbole setzt und Farben zur Unterscheidung wählst, entsteht eine strukturierte Übersicht deines Wissens, auf die du im weiteren Schuljahr jederzeit zurückgreifen kannst.</p>
+    </div>
+
+    <div class="task-area">
+      <div class="task-prompt">Aufgabe: Ergänze deine Mindmap! Was hast du in dieser Unterrichtseinheit gelernt?</div>
+
+      <div class="whiteboard-box">
+        <div class="whiteboard-box-icon">📋</div>
+        <div>
+          <strong>Öffnen in Microsoft Teams:</strong> Wechsle in Microsoft Teams zu deiner aktuellen Aufgabe. Öffne dort das für dich hinterlegte Whiteboard-Dokument <em>„Meine Mindmap – Was habe ich bisher gelernt?“</em> und bearbeite deine Mindmap direkt in Teams.
+        </div>
+      </div>
+
+      <div class="mindmap-tips-card">
+        <h4>💡 Tipps &amp; Anregungen für deine Mindmap zu Binärzahlen:</h4>
+        <ul>
+          <li><strong>Zahlensysteme im Vergleich:</strong> Erstelle zwei Hauptäste für das <em>Dezimalsystem (Basis 10, Ziffern 0–9)</em> und das <em>Binärsystem (Basis 2, Ziffern 0 und 1)</em>.</li>
+          <li><strong>Stellenwerte notieren:</strong> Halte die Verdopplungsreihe (1, 2, 4, 8, 16, 32 ...) fest und betone, dass man die Werte immer von rechts nach links liest.</li>
+          <li><strong>Codieren &amp; Decodieren:</strong> Ergänze Pfeile mit Beispielen, wie man Binärzahlen in Dezimalzahlen umrechnet (multiplizieren und addieren) und wie man Dezimalzahlen in Bits zerlegt.</li>
+          <li><strong>Das Fingerexperiment:</strong> Zeichne eine Hand oder skizziere die Finger mit den Stellenwerten 1 bis 16 und halte fest, wie man mit 5 Fingern bis 31 zählen kann.</li>
+          <li><strong>Bedeutung für Computer:</strong> Erkläre mit kleinen Symbolen (Schalter an/aus, Strom/kein Strom), warum Rechner im Inneren genau zwei Zustände nutzen.</li>
+        </ul>
+      </div>
+
+      <span class="creative-info-tag">💬 Hinweis: Diese Zusatzaufgabe bearbeitest du vollständig im hinterlegten Whiteboard in Microsoft Teams. Es ist kein Einfügen in dein Word-Dokument erforderlich – deine Änderungen werden in Teams automatisch gespeichert.</span>
+    </div>
+  </article>
+
+  <!-- Hinweise für Lehrkräfte (Standardmäßig eingeklappt) -->
+  <details class="teacher-details">
+    <summary class="teacher-summary">Hinweise für Lehrkräfte</summary>
+    <div class="teacher-content">
+
+      <div class="teacher-section">
+        <h3>1. Ausformulierte Lernziele</h3>
+        <ul>
+          <li><strong>Fachwissen:</strong> Die Schülerinnen und Schüler unterscheiden das Dezimalsystem (Basis 10) vom Binärsystem (Basis 2) und erläutern, warum digitale Systeme auf zwei Zustände (Bit: 0 und 1) zurückgreifen.</li>
+          <li><strong>Decodieren:</strong> Die Schülerinnen und Schüler decodieren gegebene Binärzahlen anhand der Stellenwerte (1, 2, 4, 8, 16, 32 ...) fehlerfrei in das Dezimalsystem.</li>
+          <li><strong>Codieren:</strong> Die Schülerinnen und Schüler wenden den Zerlege-Algorithmus an, um dezimale Zahlenwerte strukturiert in ihre binäre Ziffernfolge zu überführen.</li>
+          <li><strong>Modellierung &amp; Reflexion:</strong> Die Schülerinnen und Schüler übertragen das Stellenwertprinzip auf das Handmodell (Zählen bis 31 mit 5 Bits) und beurteilen den Zusammenhang zwischen Stellenanzahl und Wertebereich.</li>
+          <li><strong>Wissensvernetzung:</strong> Die Schülerinnen und Schüler ordnen die neuen Fachbegriffe strukturiert in ihre fortlaufende digitale Mindmap (Microsoft Whiteboard in Teams) ein und visualisieren begriffliche Zusammenhänge nachhaltig.</li>
+        </ul>
+      </div>
+
+      <div class="teacher-section">
+        <h3>2. Bezug zum Kernlehrplan Realschule NRW (Informatik Jg. 6)</h3>
+        <p><strong>Inhaltsfeld 1: Information und Daten</strong></p>
+        <ul>
+          <li><strong>Darstellung und Codierung von Daten:</strong> Die Schülerinnen und Schüler stellen Zahlen in unterschiedlichen Zahlensystemen dar und beschreiben die Repräsentation von Informationen durch Binärdaten (Bits).</li>
+          <li><strong>Prinzipien von Stellenwertsystemen:</strong> Schülerinnen und Schüler vergleichen das Zehnersystem mit dem Zweiersystem bezüglich Basis, Ziffernvorrat und Stellenwerten.</li>
+          <li><strong>Prozessbezogene Kompetenzen:</strong> Modellieren (Repräsentieren von Zahlen durch Schalterzustände und Finger), Kommunizieren und Kooperieren (Verwenden präziser informatischer Fachbegriffe), Problemlösen (systematisches Anwenden von Zerlege- und Umrechnungsalgorithmen).</li>
+        </ul>
+      </div>
+
+      <div class="teacher-section">
+        <h3>3. Einordnung in den Medienkompetenzrahmen NRW</h3>
+        <ul>
+          <li><strong>Bedienen und Anwenden (1.2):</strong> Schülerinnen und Schüler nutzen interaktive browserbasierte Lernwerkzeuge und übertragen Ergebnisse via digitaler Zwischenablage in Microsoft Teams und Word.</li>
+          <li><strong>Informieren und Recherchieren (2.1):</strong> Schülerinnen und Schüler entnehmen strukturierte Informationen aus Texten, Tabellen und Stellenwerttafeln.</li>
+          <li><strong>Problemlösen und Modellieren (6.1 &amp; 6.2):</strong> Schülerinnen und Schüler vollziehen die algorithmische Codierung von Daten nach und verstehen die technische Funktionsweise von Computern auf Bit-Ebene.</li>
+          <li><strong>Visuelle Wissensorganisation:</strong> Strukturieren und Vernetzen von Fachwissen in einer kollaborativen Whiteboard-Umgebung (Microsoft Whiteboard).</li>
+        </ul>
+      </div>
+
+    </div>
+  </details>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>© Murat Arslan</p>
+  </footer>
+
+</div>
+
+<!-- JavaScript Interaktionslogik -->
+<script>
+  /* --- 1-Klick-Screenshot-Kopierfunktion --- */
+  async function copyBlockAsImage(blockId, btn) {
+    const blockEl = document.getElementById(blockId);
+    if (!blockEl) return;
+
+    const originalHtml = btn.innerHTML;
+    btn.classList.add('copying');
+    btn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle><path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path></svg>
+      Wird kopiert...
+    `;
+
+    try {
+      if (typeof html2canvas === 'undefined') {
+        throw new Error('html2canvas Bibliothek nicht geladen.');
+      }
+
+      const blockCanvas = await html2canvas(blockEl, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+        onclone: (clonedDoc) => {
+          const clonedBlock = clonedDoc.getElementById(blockId);
+          if (clonedBlock) {
+            // Informationstext nicht mitkopieren (nur Aufgaben-Überschrift + Ergebnis)
+            clonedBlock.querySelectorAll('.infotext-box').forEach(el => el.remove());
+
+            const textareas = clonedBlock.querySelectorAll('textarea');
+            textareas.forEach(ta => {
+              const div = clonedDoc.createElement('div');
+              div.className = ta.className;
+
+              const val = ta.value ? ta.value.trim() : '';
+              if (val.length > 0) {
+                div.textContent = ta.value;
+                div.style.color = '#0f172a';
+              } else {
+                div.textContent = ta.placeholder || '';
+                div.style.color = '#94a3b8';
+              }
+
+              div.style.whiteSpace = 'pre-wrap';
+              div.style.wordBreak = 'break-word';
+              div.style.overflowWrap = 'break-word';
+              div.style.minHeight = '85px';
+              div.style.height = 'auto';
+              div.style.boxSizing = 'border-box';
+              div.style.border = '1.5px solid #cbd5e1';
+              div.style.borderRadius = '6px';
+              div.style.padding = '10px 12px';
+              div.style.backgroundColor = '#ffffff';
+              div.style.fontSize = '0.95rem';
+              div.style.fontFamily = 'inherit';
+              div.style.lineHeight = '1.5';
+              div.style.width = '100%';
+              div.style.display = 'block';
+
+              ta.parentNode.replaceChild(div, ta);
+            });
+
+            const inputs = clonedBlock.querySelectorAll('input[type="text"]');
+            inputs.forEach(inp => {
+              inp.setAttribute('value', inp.value);
+            });
+
+            const selects = clonedBlock.querySelectorAll('select');
+            selects.forEach(sel => {
+              for (let i = 0; i < sel.options.length; i++) {
+                if (i === sel.selectedIndex) {
+                  sel.options[i].setAttribute('selected', 'selected');
+                } else {
+                  sel.options[i].removeAttribute('selected');
+                }
+              }
+            });
+          }
+        }
+      });
+
+      let finalCanvas = blockCanvas;
+
+      if (blockId === 'block-1') {
+        const headerEl = document.querySelector('.header');
+        if (headerEl) {
+          const headerCanvas = await html2canvas(headerEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            logging: false
+          });
+
+          const gap = 20 * 2;
+          const width = Math.max(headerCanvas.width, blockCanvas.width);
+          const height = headerCanvas.height + gap + blockCanvas.height;
+
+          const combinedCanvas = document.createElement('canvas');
+          combinedCanvas.width = width;
+          combinedCanvas.height = height;
+
+          const ctx = combinedCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+
+          const headerX = (width - headerCanvas.width) / 2;
+          ctx.drawImage(headerCanvas, headerX, 0);
+
+          const blockX = (width - blockCanvas.width) / 2;
+          ctx.drawImage(blockCanvas, blockX, headerCanvas.height + gap);
+
+          finalCanvas = combinedCanvas;
+        }
+      }
+
+      finalCanvas.toBlob(async (blob) => {
+        if (!blob) throw new Error('Blob konnte nicht erzeugt werden.');
+        try {
+          if (navigator.clipboard && navigator.clipboard.write) {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            resetBtnSuccess(btn, originalHtml, 'Bild kopiert!');
+          } else {
+            throw new Error('Clipboard API nicht verfügbar');
+          }
+        } catch (clipErr) {
+          console.warn('Clipboard write fehlgeschlagen:', clipErr);
+          btn.classList.remove('copying');
+          btn.innerHTML = `❌ Bitte Win + Shift + S nutzen`;
+          setTimeout(() => { btn.innerHTML = originalHtml; }, 4000);
+        }
+      }, 'image/png');
+
+    } catch (err) {
+      console.error('Fehler beim Screenshot-Kopieren:', err);
+      btn.classList.remove('copying');
+      btn.innerHTML = `❌ Bitte Win + Shift + S nutzen`;
+      setTimeout(() => { btn.innerHTML = originalHtml; }, 4000);
+    }
+  }
+
+  function resetBtnSuccess(btn, originalHtml, message) {
+    btn.classList.remove('copying');
+    btn.classList.add('copied');
+    btn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      ${message}
+    `;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = originalHtml;
+    }, 4500);
+  }
+
+  /* --- Aufgabe 1: Lückentext Auswertung --- */
+  function checkTask1() {
+    const selects = ['c1_1', 'c1_2', 'c1_3', 'c1_4', 'c1_5', 'c1_6'].map(id => document.getElementById(id));
+    let allFilled = true;
+    let correctCount = 0;
+
+    selects.forEach(sel => {
+      if (!sel.value) allFilled = false;
+    });
+
+    const fb = document.getElementById('fb1');
+    fb.className = 'feedback-message show';
+
+    if (!allFilled) {
+      fb.className = 'feedback-message show incomplete';
+      fb.textContent = 'Bitte fülle zuerst alle 6 Lücken des Textes aus.';
+      return;
+    }
+
+    selects.forEach(sel => {
+      const isCorrect = sel.value === sel.getAttribute('data-ans');
+      if (isCorrect) {
+        sel.className = 'cloze-select is-correct';
+        correctCount++;
+      } else {
+        sel.className = 'cloze-select is-wrong';
+      }
+    });
+
+    if (correctCount === selects.length) {
+      fb.className = 'feedback-message show all-correct';
+      fb.textContent = 'Hervorragend! Du hast alle 6 Lücken richtig ausgefüllt.';
+    } else {
+      fb.className = 'feedback-message show partial';
+      fb.textContent = `${correctCount} von ${selects.length} Lücken richtig. Überprüfe die rot markierten Felder noch einmal!`;
+    }
+  }
+
+  /* --- Aufgabe 2: Decodieren Auswertung --- */
+  function checkTask2() {
+    const inputs = ['dec_a', 'dec_b', 'dec_c', 'dec_d'].map(id => document.getElementById(id));
+    let allFilled = true;
+    let correctCount = 0;
+
+    inputs.forEach(inp => {
+      if (!inp.value.trim()) allFilled = false;
+    });
+
+    const fb = document.getElementById('fb2');
+    fb.className = 'feedback-message show';
+
+    if (!allFilled) {
+      fb.className = 'feedback-message show incomplete';
+      fb.textContent = 'Bitte trage für alle vier Aufgaben ein Dezimalergebnis ein.';
+      return;
+    }
+
+    inputs.forEach(inp => {
+      const isCorrect = inp.value.trim() === inp.getAttribute('data-ans');
+      if (isCorrect) {
+        inp.className = 'calc-input is-correct';
+        correctCount++;
+      } else {
+        inp.className = 'calc-input is-wrong';
+      }
+    });
+
+    if (correctCount === inputs.length) {
+      fb.className = 'feedback-message show all-correct';
+      fb.textContent = 'Großartig! Alle 4 Binärzahlen wurden fehlerfrei decodiert.';
+    } else {
+      fb.className = 'feedback-message show partial';
+      fb.textContent = `${correctCount} von ${inputs.length} Dezimalwerten richtig. Kontrolliere deine Additionen an den rot markierten Stellen!`;
+    }
+  }
+
+  /* --- Aufgabe 4: Kreuzworträtsel Logik --- */
+  const cwWords = [
+    { id: 'w1', name: 'BINAER', dir: 'H', r: 1, c: 2, num: 1, clueId: 'clue_w1' },
+    { id: 's1', name: 'BIT',    dir: 'V', r: 1, c: 2, num: 1, clueId: 'clue_s1' },
+    { id: 's2', name: 'DEZIMAL',dir: 'V', r: 0, c: 6, num: 2, clueId: 'clue_s2' },
+    { id: 'w3', name: 'ZWEI',   dir: 'H', r: 5, c: 0, num: 3, clueId: 'clue_w3' },
+    { id: 's4', name: 'EINS',   dir: 'V', r: 4, c: 3, num: 4, clueId: 'clue_s4' },
+    { id: 'w5', name: 'NULL',   dir: 'H', r: 6, c: 3, num: 5, clueId: 'clue_w5' }
+  ];
+
+  const cellMap = {};
+  cwWords.forEach(w => {
+    for (let i = 0; i < w.name.length; i++) {
+      const row = w.dir === 'H' ? w.r : w.r + i;
+      const col = w.dir === 'H' ? w.c + i : w.c;
+      const key = row + '_' + col;
+      if (!cellMap[key]) {
+        cellMap[key] = {
+          char: w.name[i],
+          words: [],
+          num: (i === 0) ? w.num : null
+        };
+      } else if (i === 0 && !cellMap[key].num) {
+        cellMap[key].num = w.num;
+      }
+      cellMap[key].words.push(w.id);
+    }
+  });
+
+  function buildCrossword() {
+    const gridEl = document.getElementById('cwGrid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 10; c++) {
+        const key = r + '_' + c;
+        const cellData = cellMap[key];
+        const cellDiv = document.createElement('div');
+        cellDiv.className = 'cw-cell' + (cellData ? '' : ' empty');
+        cellDiv.id = 'cell_' + key;
+
+        if (cellData) {
+          if (cellData.num) {
+            const numSpan = document.createElement('span');
+            numSpan.className = 'cw-num';
+            numSpan.textContent = cellData.num;
+            cellDiv.appendChild(numSpan);
+          }
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 1;
+          input.id = 'cw_inp_' + key;
+          input.setAttribute('data-key', key);
+          input.setAttribute('data-r', r);
+          input.setAttribute('data-c', c);
+          input.setAttribute('data-char', cellData.char);
+
+          input.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+            if (this.value.length === 1) {
+              const primaryWordId = cellData.words[0];
+              const wordObj = cwWords.find(w => w.id === primaryWordId);
+              let nextR = r + (wordObj.dir === 'V' ? 1 : 0);
+              let nextC = c + (wordObj.dir === 'H' ? 1 : 0);
+              const nextInput = document.getElementById('cw_inp_' + nextR + '_' + nextC);
+              if (nextInput) nextInput.focus();
+            }
+          });
+
+          input.addEventListener('keydown', function(e) {
+            const row = parseInt(this.getAttribute('data-r'));
+            const col = parseInt(this.getAttribute('data-c'));
+            if (e.key === 'Backspace' && !this.value) {
+              const primaryWordId = cellData.words[0];
+              const wordObj = cwWords.find(w => w.id === primaryWordId);
+              let prevR = r - (wordObj.dir === 'V' ? 1 : 0);
+              let prevC = c - (wordObj.dir === 'H' ? 1 : 0);
+              const prevInput = document.getElementById('cw_inp_' + prevR + '_' + prevC);
+              if (prevInput) prevInput.focus();
+            } else if (e.key === 'ArrowRight') {
+              focusCwCell(row, col + 1);
+            } else if (e.key === 'ArrowLeft') {
+              focusCwCell(row, col - 1);
+            } else if (e.key === 'ArrowDown') {
+              focusCwCell(row + 1, col);
+            } else if (e.key === 'ArrowUp') {
+              focusCwCell(row - 1, col);
+            }
+          });
+
+          cellDiv.appendChild(input);
+        }
+        gridEl.appendChild(cellDiv);
+      }
+    }
+  }
+
+  function focusCwCell(r, c) {
+    const input = document.getElementById('cw_inp_' + r + '_' + c);
+    if (input) input.focus();
+  }
+
+  function checkTask4() {
+    let allFilled = true;
+    for (let key in cellMap) {
+      const inp = document.getElementById('cw_inp_' + key);
+      if (!inp || !inp.value.trim()) {
+        allFilled = false;
+        break;
+      }
+    }
+
+    const fb = document.getElementById('fb4');
+    fb.className = 'feedback-message show';
+
+    if (!allFilled) {
+      fb.className = 'feedback-message show incomplete';
+      fb.textContent = 'Bitte fülle zuerst alle Felder des Kreuzworträtsels aus.';
+      return;
+    }
+
+    for (let key in cellMap) {
+      const cellDiv = document.getElementById('cell_' + key);
+      if (cellDiv) cellDiv.classList.remove('is-correct', 'is-wrong');
+    }
+
+    let correctWordCount = 0;
+
+    cwWords.forEach(w => {
+      let isWordCorrect = true;
+      const wordCells = [];
+
+      for (let i = 0; i < w.name.length; i++) {
+        const row = w.dir === 'H' ? w.r : w.r + i;
+        const col = w.dir === 'H' ? w.c + i : w.c;
+        const key = row + '_' + col;
+        const inp = document.getElementById('cw_inp_' + key);
+        wordCells.push(key);
+        if (!inp || inp.value.toUpperCase() !== w.name[i]) {
+          isWordCorrect = false;
+        }
+      }
+
+      const clueItem = document.getElementById(w.clueId);
+
+      if (isWordCorrect) {
+        correctWordCount++;
+        if (clueItem) clueItem.className = 'cw-clue-item is-correct';
+        wordCells.forEach(k => {
+          const div = document.getElementById('cell_' + k);
+          if (div) {
+            div.classList.add('is-correct');
+            div.classList.remove('is-wrong');
+          }
+        });
+      } else {
+        if (clueItem) clueItem.className = 'cw-clue-item is-wrong';
+        wordCells.forEach(k => {
+          const div = document.getElementById('cell_' + k);
+          if (div && !div.classList.contains('is-correct')) {
+            div.classList.add('is-wrong');
+          }
+        });
+      }
+    });
+
+    if (correctWordCount === cwWords.length) {
+      fb.className = 'feedback-message show all-correct';
+      fb.textContent = `Hervorragend! Du hast alle ${correctWordCount} Begriffe im Kreuzworträtsel richtig gelöst!`;
+    } else {
+      fb.className = 'feedback-message show partial';
+      fb.textContent = `${correctWordCount} von ${cwWords.length} Begriffen richtig. Überprüfe die rot markierten Wörter noch einmal!`;
+    }
+  }
+
+  /* --- Aufgabe 5: Codieren Auswertung --- */
+  function checkTask5() {
+    const selects = Array.from(document.querySelectorAll('.bit-select'));
+    let allFilled = true;
+    let correctCount = 0;
+
+    selects.forEach(sel => {
+      if (!sel.value) allFilled = false;
+    });
+
+    const fb = document.getElementById('fb5');
+    fb.className = 'feedback-message show';
+
+    if (!allFilled) {
+      fb.className = 'feedback-message show incomplete';
+      fb.textContent = 'Bitte wähle für alle Stellenwerte jeder Zahl eine 0 oder 1 aus.';
+      return;
+    }
+
+    selects.forEach(sel => {
+      const isCorrect = sel.value === sel.getAttribute('data-ans');
+      if (isCorrect) {
+        sel.className = 'bit-select is-correct';
+        correctCount++;
+      } else {
+        sel.className = 'bit-select is-wrong';
+      }
+    });
+
+    if (correctCount === selects.length) {
+      fb.className = 'feedback-message show all-correct';
+      fb.textContent = 'Perfekt! Du hast alle 5 Zahlen fehlerfrei in das Binärsystem codiert!';
+    } else {
+      fb.className = 'feedback-message show partial';
+      fb.textContent = `${correctCount} von ${selects.length} Bit-Stellen richtig. Überprüfe deine Zerlegungen an den rot markierten Stellen!`;
+    }
+  }
+
+  /* --- Aufgabe 6: Stellenanzahl Auswertung --- */
+  function checkTask6() {
+    const inputs = Array.from(document.querySelectorAll('.length-input'));
+    let allFilled = true;
+    let correctCount = 0;
+
+    inputs.forEach(inp => {
+      if (!inp.value.trim()) allFilled = false;
+    });
+
+    const fb = document.getElementById('fb6');
+    fb.className = 'feedback-message show';
+
+    if (!allFilled) {
+      fb.className = 'feedback-message show incomplete';
+      fb.textContent = 'Bitte trage für alle Zahlen die Anzahl der Stellen ein.';
+      return;
+    }
+
+    inputs.forEach(inp => {
+      const isCorrect = inp.value.trim() === inp.getAttribute('data-ans');
+      if (isCorrect) {
+        inp.className = 'length-input is-correct';
+        correctCount++;
+      } else {
+        inp.className = 'length-input is-wrong';
+      }
+    });
+
+    if (correctCount === inputs.length) {
+      fb.className = 'feedback-message show all-correct';
+      fb.textContent = 'Sehr gut! Alle Stellenanzahlen im Dezimal- und Binärsystem sind korrekt bestimmt.';
+    } else {
+      fb.className = 'feedback-message show partial';
+      fb.textContent = `${correctCount} von ${inputs.length} Tabellenwerten richtig. Zähle die Ziffern der rot markierten Zahlen noch einmal nach!`;
+    }
+  }
+
+  /* --- Automatische Höhenanpassung für Textareas --- */
+  function initTextareaAutoResize() {
+    document.querySelectorAll('textarea').forEach(ta => {
+      const resize = () => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(ta.scrollHeight, 85) + 'px';
+      };
+      ta.addEventListener('input', resize);
+      resize();
+    });
+  }
+
+  /* --- Initialisierung beim Laden --- */
+  document.addEventListener('DOMContentLoaded', () => {
+    buildCrossword();
+    initTextareaAutoResize();
+  });
+</script>
+
+</body>
+</html>
